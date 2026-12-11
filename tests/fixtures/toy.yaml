@@ -1,0 +1,25 @@
+kernel: toy
+state_variables:
+  A: {}
+  B: {}
+flux_names: [r]
+parameters:
+  k: 0.1
+processes:
+  rxn:
+    law: first_order
+    params: [k]
+    consumes: {A: [r]}
+    produces: {B: [r]}
+transport:
+  grid:
+    n_depths: 1
+    dzt: [1.0]
+forcing:
+  sources: {}
+solver:
+  engine: scipy
+  method: Radau
+  rtol: 1.0e-6
+  atol: 1.0e-9
+  output_cadence_s: 60.0
