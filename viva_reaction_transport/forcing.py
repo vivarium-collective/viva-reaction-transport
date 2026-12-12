@@ -19,9 +19,9 @@ _MODES = ("linear", "step")
 @dataclass
 class ColumnEnv:
     """Per-column environment passed to flux kernels and transport."""
-    temperature: np.ndarray            # (n_depths,) deg C at the current time
-    par_surface: float                 # surface PAR at the current time
     dzt: np.ndarray                    # (n_depths,) layer thickness, m
+    temperature: np.ndarray | None = None   # (n_depths,) deg C at the current time
+    par_surface: float | None = None        # surface PAR at the current time
     vert_diffusivity: np.ndarray | None = None
     vert_velocity: np.ndarray | None = None
     mld: float | None = None
@@ -48,6 +48,9 @@ def _sample(arr, x: float, mode: str):
 class ForcingInterpolator:
     def __init__(self, sources: dict, mode: str = "linear", *, delt: float,
                  dzt, temperature_read_ahead: float = 1.0):
+        # ``temperature_read_ahead=1.0`` is a per-model convention (the vendored
+        # BATS Tdat read-ahead); a model without one passes ``temperature_read_ahead=0``.
+        # Source keys absent from ``sources`` yield ``None`` in the ColumnEnv.
         if mode not in _MODES:
             raise ValueError(f"mode must be one of {_MODES}, got {mode!r}")
         self.mode = mode
@@ -61,6 +64,8 @@ class ForcingInterpolator:
         x = t / self.delt + 1.0  # continuous eval index
 
         def g(key, xi=x):
+            if key not in s:
+                return None
             v = _sample(s[key], xi, m)
             return float(v) if np.ndim(v) == 0 else np.array(v, dtype=float)
 

@@ -7,7 +7,8 @@ state -> [flux names]), transport, forcing and solver blocks, and an optional
 raises ``SpecError`` on any problem, and assembles the stoichiometry matrix
 ``S`` with ``S[state, flux]``: ``+1`` for produces, ``-1`` for consumes. Flux
 names are arbitrary strings (unique, and consistent with the processes); the
-flux kernel is expected to return rates per second, so ``dy/dt = S @ v``.
+flux kernel is expected to return rates per second, so ``dy/dt = S @ v`` per column,
+implemented row-wise as ``v @ S.T``.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Assemble the single ``dy/dt = f(t, y)`` the solver integrates.
 
-``tendency = reaction (v @ S.T) + transport``.
+``tendency = reaction (v @ S.T, i.e. S @ v per depth column) + transport``.
 
 Flatten convention: column state is ``(n_depths, n_state)``, flattened with
 C-order ``ravel()`` and reshaped inside the RHS.

@@ -128,5 +128,22 @@ def test_no_optical_coupling_when_absent():
         ref = _reference(spec, "downward")        # no shading states -> stencils only
         assert (pat == ref).all()
         assert not pat[3 * 3 + 0, 0 * 3 + 1]      # no long-range optical entry
-        assert pat[0, 3 * 3 + 0] is np.False_ or not pat[0, 3 * 3 + 0]
+        assert not pat[0, 3 * 3 + 0]
         assert pat[1 * 3 + 0, 3 * 3 + 0]          # sinking +-2 stencil intact
+
+
+def test_param_drivers_threaded_through_entry_points():
+    _register_toy()
+    spec = load_spec(TOY)
+    y0 = np.array([[1.0, 0.5]])
+    t_eval = np.linspace(0.0, 4.0, 5)
+    r = simulate(spec, _Forcing(), y0, (0.0, 4.0), t_eval,
+                 param_drivers={"k": lambda t: 0.5}, with_fluxes=True)
+    np.testing.assert_allclose(r.state[-1, 0, 0], np.exp(-0.5 * 4.0), rtol=1e-3)
+    assert r.state[-1, 0, 0] < np.exp(-spec.params["k"] * 4.0)
+    rows = convergence_study(spec, _Forcing(), y0, (0.0, 4.0), t_eval, r.state,
+                             param_drivers={"k": lambda t: 0.5})
+    assert rows[-1]["max_abs"] < 1e-4
+    sc = self_convergence(spec, _Forcing(), y0, (0.0, 4.0), t_eval,
+                          param_drivers={"k": lambda t: 0.5})
+    assert len(sc["rows"]) == 3

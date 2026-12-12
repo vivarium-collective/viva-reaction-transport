@@ -56,3 +56,25 @@ def test_temperature_read_ahead_shifts_temperature_only():
 def test_bad_mode_raises():
     with pytest.raises(ValueError):
         ForcingInterpolator(_sources(), "cubic", delt=1.0, dzt=DZT)
+
+
+def test_sparse_sources_absent_keys_are_none():
+    f = ForcingInterpolator({"wind": np.array([1.0, 3.0, 5.0])}, delt=10.0, dzt=DZT)
+    env = f.at(5.0)  # index 1.5 -> halfway between samples 3.0 and 5.0
+    assert env.wind == pytest.approx(4.0)
+    assert env.temperature is None and env.par_surface is None
+    assert env.vert_diffusivity is None and env.vert_velocity is None
+    assert env.mld is None and env.salinity is None and env.airpressure is None
+    np.testing.assert_array_equal(env.dzt, DZT)
+
+
+def test_present_key_sampling_unchanged():
+    from viva_reaction_transport.forcing import _sample
+    src = _sources()
+    f = ForcingInterpolator(src, delt=10.0, dzt=DZT)
+    for t in (0.0, 3.0, 10.0, 17.5, 1e6):
+        x = t / 10.0 + 1.0
+        env = f.at(t)
+        assert env.wind == float(_sample(src["wind"], x, "linear"))
+        np.testing.assert_array_equal(env.temperature, _sample(src["Tdat"], x + 1.0, "linear"))
+        assert env.par_surface == float(_sample(src["par_surf"], x, "linear"))
