@@ -187,19 +187,11 @@ wheels = [
 [[package]]
 name = "engine-core"
 version = "0.1.0"
-source = { editable = "../engine-core" }
+source = { git = "https://github.com/vivarium-collective/engine-core.git?rev=225112b544d640d8b8dab3e27b2af919bf80fbd3#225112b544d640d8b8dab3e27b2af919bf80fbd3" }
 dependencies = [
     { name = "bigraph-schema" },
     { name = "process-bigraph" },
 ]
-
-[package.metadata]
-requires-dist = [
-    { name = "bigraph-schema", specifier = ">=1.8.1" },
-    { name = "process-bigraph", specifier = ">=0.0.66" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.4" },
-]
-provides-extras = ["dev"]
 
 [[package]]
 name = "flexcache"
@@ -867,7 +859,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "bigraph-schema" },
-    { name = "engine-core", editable = "../engine-core" },
+    { name = "engine-core", git = "https://github.com/vivarium-collective/engine-core.git?rev=225112b544d640d8b8dab3e27b2af919bf80fbd3" },
     { name = "numpy" },
     { name = "process-bigraph" },
     { name = "pytest", marker = "extra == 'dev'" },

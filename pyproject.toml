@@ -25,9 +25,10 @@ dev = ["pytest", "ruff"]
 [tool.hatch.build.targets.wheel]
 packages = ["viva_reaction_transport"]
 
-# engine-core is not on PyPI; resolve from the local sibling checkout.
+# engine-core is not on PyPI; resolve from its GitHub repo, pinned to the
+# commit this package was built and tested against.
 [tool.uv.sources]
-engine-core = { path = "/Users/eranagmon/code/engine-core", editable = true }
+engine-core = { git = "https://github.com/vivarium-collective/engine-core.git", rev = "225112b544d640d8b8dab3e27b2af919bf80fbd3" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
